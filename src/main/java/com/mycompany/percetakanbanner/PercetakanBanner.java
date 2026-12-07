@@ -10,20 +10,24 @@ public class PercetakanBanner {
         TokoPercetakan percetakan = new TokoPercetakan("Percetakan Banner Keluarga");
         percetakan.bukaPercetakan();
 
-        boolean isRunning = true;
+        boolean dataTersedia = percetakan.muatDataDariFile();
 
-        try {
-            percetakan.tambahPesanan(new BannerOutdoor("Kedai Azkia", 3.0, 1.0, 2, "Flexi China 280g"));
-            percetakan.tambahPesanan(new BannerIndoor("Toko Komputer", 2.0, 0.8, 1, "Glossy"));
-            percetakan.tambahPesanan(new BannerMerchandise("Majelis Ta'lim", 4.0, 1.0, 3, "Kain TC Import"));
-            percetakan.tambahPesanan(new BannerOutdoor("Soto Bening", 4.0, 1.2, 1, "Flexi Korchin 380g"));
-        } catch (Exception e) {
-            System.out.println("Inisialisasi data gagal: " + e.getMessage());
+        if (!dataTersedia) {
+            try {
+                percetakan.tambahPesanan(new BannerOutdoor("Kedai Azkia", 3.0, 1.0, 2, "Flexi China 280g"));
+                percetakan.tambahPesanan(new BannerIndoor("Toko Komputer", 2.0, 0.8, 1, "Glossy"));
+                percetakan.tambahPesanan(new BannerMerchandise("Majelis Ta'lim", 4.0, 1.0, 3, "Kain TC Import"));
+                percetakan.tambahPesanan(new BannerOutdoor("Soto Bening", 4.0, 1.2, 1, "Flexi Korchin 380g"));
+            } catch (Exception e) {
+                System.out.println("Inisialisasi data gagal: " + e.getMessage());
+            }
+
+            percetakan.tambahPelanggan(new Pelanggan("CUST001", "Kedai Azkia"));
+            percetakan.tambahPelanggan(new Pelanggan("CUST002", "Toko Komputer"));
+            percetakan.tambahPelanggan(new Pelanggan("CUST003", "Majelis Ta'lim"));
         }
 
-        percetakan.tambahPelanggan(new Pelanggan("CUST001", "Kedai Azkia"));
-        percetakan.tambahPelanggan(new Pelanggan("CUST002", "Toko Komputer"));
-        percetakan.tambahPelanggan(new Pelanggan("CUST003", "Majelis Ta'lim"));
+        boolean isRunning = true;
 
         System.out.println("\n=================================================");
         System.out.println("   SELAMAT DATANG DI SISTEM PERCETAKAN BANNER   ");
@@ -35,10 +39,11 @@ public class PercetakanBanner {
                 System.out.println("1. Tambah Pesanan Baru");
                 System.out.println("2. Lihat Semua Pesanan");
                 System.out.println("3. Cari Pesanan");
-                System.out.println("4. Kelola Data Pelanggan Langganan (Aggregation)");
-                System.out.println("5. Proses Transaksi Cetak (Demo Association)");
-                System.out.println("6. Keluar");
-                System.out.print("Pilih Menu (1-6): ");
+                System.out.println("4. Kelola Data Pelanggan Langganan");
+                System.out.println("5. Proses Transaksi Cetak (Tulis Log File I/O)");
+                System.out.println("6. Baca Riwayat Log Transaksi (Baca File I/O)");
+                System.out.println("7. Simpan Data & Keluar (Serialization)");
+                System.out.print("Pilih Menu (1-7): ");
 
                 int pilihan = scanner.nextInt();
                 scanner.nextLine();
@@ -105,7 +110,7 @@ public class PercetakanBanner {
                     }
 
                     case 4 -> {
-                        System.out.println("\n-- Kelola Pelanggan Langganan (Aggregation) --");
+                        System.out.println("\n-- Kelola Pelanggan Langganan --");
                         System.out.println("1. Tambah Member Baru");
                         System.out.println("2. Cari Member via ID");
                         System.out.println("3. Tampilkan Semua Member");
@@ -134,7 +139,7 @@ public class PercetakanBanner {
                     }
 
                     case 5 -> {
-                        System.out.println("\n-- Sistem Transaksi Cetak (Association) --");
+                        System.out.println("\n-- Sistem Transaksi Cetak --");
                         System.out.print("Masukkan ID Pelanggan: ");
                         String inputId = scanner.nextLine();
 
@@ -163,11 +168,19 @@ public class PercetakanBanner {
                     }
 
                     case 6 -> {
-                        System.out.println("\nTerima kasih telah menggunakan Sistem Percetakan Banner!");
+                        percetakan.bacaLogTransaksi();
+                        System.out.print("\nTekan Enter untuk melanjutkan...");
+                        scanner.nextLine();
+                    }
+
+                    case 7 -> {
+                        System.out.println("\nMenyimpan seluruh data ke penyimpanan permanen...");
+                        percetakan.simpanDataKeFile();
+                        System.out.println("Terima kasih telah menggunakan Sistem Percetakan Banner!");
                         isRunning = false;
                     }
 
-                    default -> System.out.println("Pilihan tidak valid! Silakan masukkan angka 1-6.");
+                    default -> System.out.println("Pilihan tidak valid! Silakan masukkan angka 1-7.");
                 }
             } catch (InputMismatchException e) {
                 System.out.println("\n[ERROR INPUT] Format input salah! Anda harus memasukkan angka.");

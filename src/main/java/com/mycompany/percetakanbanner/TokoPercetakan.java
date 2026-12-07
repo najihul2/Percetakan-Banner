@@ -1,7 +1,14 @@
 package com.mycompany.percetakanbanner;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Scanner;
 
 public class TokoPercetakan {
     private String namaToko;
@@ -80,6 +87,64 @@ public class TokoPercetakan {
         System.out.println("Total Pelanggan Terdaftar: " + this.dataPelanggan.size());
         for (Pelanggan p : this.dataPelanggan.values()) {
             System.out.println("- ID: " + p.getIdPelanggan() + " | Nama: " + p.getNama());
+        }
+    }
+
+    public void simpanDataKeFile() {
+        try {
+            FileOutputStream fileKeluar = new FileOutputStream("data_percetakan.dat");
+            ObjectOutputStream mesinPembeku = new ObjectOutputStream(fileKeluar);
+
+            mesinPembeku.writeObject(this.daftarPesanan);
+            mesinPembeku.writeObject(this.dataPelanggan);
+
+            mesinPembeku.close();
+            System.out.println("-> [SERIALIZATION] Seluruh data pesanan & pelanggan berhasil disimpan ke data_percetakan.dat!");
+        } catch (Exception e) {
+            System.out.println("-> [SYSTEM ERROR] Gagal menyimpan data ke file: " + e.getMessage());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public boolean muatDataDariFile() {
+        try {
+            File cekFile = new File("data_percetakan.dat");
+            if (!cekFile.exists()) {
+                return false;
+            }
+
+            FileInputStream fileMasuk = new FileInputStream(cekFile);
+            ObjectInputStream mesinPembangkit = new ObjectInputStream(fileMasuk);
+
+            this.daftarPesanan = (ArrayList<PesananBanner>) mesinPembangkit.readObject();
+            this.dataPelanggan = (HashMap<String, Pelanggan>) mesinPembangkit.readObject();
+
+            PesananBanner.totalPesanan = this.daftarPesanan.size();
+
+            mesinPembangkit.close();
+            System.out.println("-> [DESERIALIZATION] Data pesanan & pelanggan berhasil dimuat ulang dari data_percetakan.dat!");
+            return true;
+        } catch (Exception e) {
+            System.out.println("-> [SYSTEM ERROR] Gagal memuat data dari file: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public void bacaLogTransaksi() {
+        System.out.println("\n--- RIWAYAT LOG TRANSAKSI (log_percetakan.txt) ---");
+        try {
+            File fileLog = new File("log_percetakan.txt");
+            if (!fileLog.exists()) {
+                System.out.println("Belum ada file log transaksi yang tercatat.");
+                return;
+            }
+            Scanner mesinBaca = new Scanner(fileLog);
+            while (mesinBaca.hasNextLine()) {
+                System.out.println(mesinBaca.nextLine());
+            }
+            mesinBaca.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Gagal membuka file log: " + e.getMessage());
         }
     }
 

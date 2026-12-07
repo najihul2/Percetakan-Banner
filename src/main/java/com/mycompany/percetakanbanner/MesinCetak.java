@@ -1,6 +1,9 @@
 package com.mycompany.percetakanbanner;
 
-public class MesinCetak {
+import java.io.Serializable;
+
+public class MesinCetak implements Serializable {
+    private static final long serialVersionUID = 1L;
     private String namaMesin;
     private int kapasitasRoll;
 

@@ -1,14 +1,9 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.percetakanbanner;
 
-/**
- *
- * @author acer
- */
-public abstract class PesananBanner {
+import java.io.Serializable;
+
+public abstract class PesananBanner implements Serializable {
+    private static final long serialVersionUID = 1L;
     private String namaPelanggan;
     private double panjang;
     private double lebar;
