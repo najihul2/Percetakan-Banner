@@ -1,71 +1,44 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- */
-
 package com.mycompany.percetakanbanner;
-import java.util.Scanner;
-import java.util.ArrayList;
-import java.util.HashMap;
+
 import java.util.InputMismatchException;
-/**
- *
- * @author acer
- */
+import java.util.Scanner;
 
 public class PercetakanBanner {
 
-    public static void prosesCetakBanner(PesananBanner item) {
-        item.prosesCetak();
-    }
-
-    public static void cariPesanan(String nama, ArrayList<PesananBanner> daftar) throws PesananTidakDitemukanException {
-        System.out.println("\n--- Hasil Pencarian Pelanggan: " + nama + " ---");
-        boolean ditemukan = false;
-        for (int i = 0; i < daftar.size(); i++) {
-            if (daftar.get(i).getNamaPelanggan().equalsIgnoreCase(nama)) {
-                System.out.print((i + 1) + ". ");
-                daftar.get(i).tampilkanInfo();
-                prosesCetakBanner(daftar.get(i));
-                ditemukan = true;
-            }
-        }
-        if (!ditemukan) {
-            throw new PesananTidakDitemukanException("Gagal: Pesanan atas nama '" + nama + "' tidak ditemukan di sistem!");
-        }
-    }
-
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        ArrayList<PesananBanner> daftarPesanan = new ArrayList<>();
-        HashMap<String, String> dataPelanggan = new HashMap<>();
+        TokoPercetakan percetakan = new TokoPercetakan("Percetakan Banner Keluarga");
+        percetakan.bukaPercetakan();
+
         boolean isRunning = true;
 
         try {
-            daftarPesanan.add(new BannerOutdoor("Kedai Azkia", 3.0, 1.0, 2, "Flexi China 280g"));
-            daftarPesanan.add(new BannerIndoor("Toko Komputer", 2.0, 0.8, 1, "Glossy"));
-            daftarPesanan.add(new BannerMerchandise("Majelis Ta'lim", 4.0, 1.0, 3, "Kain TC Import"));
-            daftarPesanan.add(new BannerOutdoor("Soto Bening", 4.0, 1.2, 1, "Flexi Korchin 380g"));
+            percetakan.tambahPesanan(new BannerOutdoor("Kedai Azkia", 3.0, 1.0, 2, "Flexi China 280g"));
+            percetakan.tambahPesanan(new BannerIndoor("Toko Komputer", 2.0, 0.8, 1, "Glossy"));
+            percetakan.tambahPesanan(new BannerMerchandise("Majelis Ta'lim", 4.0, 1.0, 3, "Kain TC Import"));
+            percetakan.tambahPesanan(new BannerOutdoor("Soto Bening", 4.0, 1.2, 1, "Flexi Korchin 380g"));
         } catch (Exception e) {
             System.out.println("Inisialisasi data gagal: " + e.getMessage());
         }
 
-        dataPelanggan.put("CUST001", "Kedai Azkia");
-        dataPelanggan.put("CUST002", "Toko Komputer");
-        dataPelanggan.put("CUST003", "Majelis Ta'lim");
+        percetakan.tambahPelanggan(new Pelanggan("CUST001", "Kedai Azkia"));
+        percetakan.tambahPelanggan(new Pelanggan("CUST002", "Toko Komputer"));
+        percetakan.tambahPelanggan(new Pelanggan("CUST003", "Majelis Ta'lim"));
 
-        System.out.println("=================================================");
+        System.out.println("\n=================================================");
         System.out.println("   SELAMAT DATANG DI SISTEM PERCETAKAN BANNER   ");
         System.out.println("=================================================");
 
         while (isRunning) {
             try {
                 System.out.println("\n=== MENU UTAMA ===");
-                System.out.println("1. Tambah Pesanan Baru (ArrayList)");
-                System.out.println("2. Lihat Semua Pesanan (ArrayList & Dynamic Binding)");
-                System.out.println("3. Cari Pesanan (Demo Custom Exception & Try-Catch-Finally)");
-                System.out.println("4. Kelola Data Pelanggan Langganan (Demo HashMap)");
-                System.out.println("5. Keluar");
-                System.out.print("Pilih Menu (1-5): ");
+                System.out.println("1. Tambah Pesanan Baru");
+                System.out.println("2. Lihat Semua Pesanan");
+                System.out.println("3. Cari Pesanan");
+                System.out.println("4. Kelola Data Pelanggan Langganan (Aggregation)");
+                System.out.println("5. Proses Transaksi Cetak (Demo Association)");
+                System.out.println("6. Keluar");
+                System.out.print("Pilih Menu (1-6): ");
 
                 int pilihan = scanner.nextInt();
                 scanner.nextLine();
@@ -93,46 +66,23 @@ public class PercetakanBanner {
                         if (tipe == 1) {
                             System.out.print("Masukkan Jenis Bahan (Flexi 280g / Korchin 380g): ");
                             String bahan = scanner.nextLine();
-                            daftarPesanan.add(new BannerOutdoor(nama, panjang, lebar, jumlah, bahan));
+                            percetakan.tambahPesanan(new BannerOutdoor(nama, panjang, lebar, jumlah, bahan));
                         } else if (tipe == 2) {
                             System.out.print("Masukkan Tipe Laminasi (Glossy / Doff / Tanpa Laminasi): ");
                             String laminasi = scanner.nextLine();
-                            daftarPesanan.add(new BannerIndoor(nama, panjang, lebar, jumlah, laminasi));
+                            percetakan.tambahPesanan(new BannerIndoor(nama, panjang, lebar, jumlah, laminasi));
                         } else if (tipe == 3) {
                             System.out.print("Masukkan Jenis Kain (Kain TC / Satin / Satin Inka): ");
                             String kain = scanner.nextLine();
-                            daftarPesanan.add(new BannerMerchandise(nama, panjang, lebar, jumlah, kain));
+                            percetakan.tambahPesanan(new BannerMerchandise(nama, panjang, lebar, jumlah, kain));
                         } else {
                             System.out.println("Tipe tidak valid! Batal menambahkan.");
-                            break;
                         }
-
-                        System.out.println(">> Sukses: Pesanan banner berhasil ditambahkan ke ArrayList! (Total: " + daftarPesanan.size() + ")");
                     }
 
                     case 2 -> {
                         System.out.println("\n---------------- DAFTAR PESANAN BANNER ----------------");
-                        if (daftarPesanan.isEmpty()) {
-                            System.out.println("Belum ada data pesanan yang tersimpan.");
-                        } else {
-                            for (int i = 0; i < daftarPesanan.size(); i++) {
-                                System.out.print((i + 1) + ". ");
-                                daftarPesanan.get(i).tampilkanInfo();
-                                prosesCetakBanner(daftarPesanan.get(i));
-                                daftarPesanan.get(i).hitungDendaKeterlambatan();
-
-                                if (daftarPesanan.get(i) instanceof DapatDipasang itemPasang) {
-                                    itemPasang.prosesPemasanganFisik();
-                                }
-
-                                if (daftarPesanan.get(i) instanceof DapatDinilai itemNilai) {
-                                    itemNilai.beriRating(5);
-                                }
-
-                                System.out.println();
-                            }
-                            System.out.println("Total Objek Pesanan Dibuat: " + PesananBanner.totalPesanan);
-                        }
+                        percetakan.lihatSemuaPesanan();
                         System.out.print("\nTekan Enter untuk melanjutkan...");
                         scanner.nextLine();
                     }
@@ -143,7 +93,7 @@ public class PercetakanBanner {
                         String namaCari = scanner.nextLine();
 
                         try {
-                            cariPesanan(namaCari, daftarPesanan);
+                            percetakan.cariPesanan(namaCari);
                         } catch (PesananTidakDitemukanException e) {
                             System.out.println("Peringatan Exception: " + e.getMessage());
                         } finally {
@@ -155,34 +105,26 @@ public class PercetakanBanner {
                     }
 
                     case 4 -> {
-                        System.out.println("\n-- Kelola Pelanggan Langganan (HashMap) --");
-                        System.out.println("1. Tambah Member Baru (.put)");
-                        System.out.println("2. Cari Member via ID (.containsKey & .get)");
-                        System.out.println("3. Tampilkan Semua Member (.keySet)");
+                        System.out.println("\n-- Kelola Pelanggan Langganan (Aggregation) --");
+                        System.out.println("1. Tambah Member Baru");
+                        System.out.println("2. Cari Member via ID");
+                        System.out.println("3. Tampilkan Semua Member");
                         System.out.print("Pilih (1-3): ");
                         int menuMember = scanner.nextInt();
                         scanner.nextLine();
 
                         if (menuMember == 1) {
-                            System.out.print("Masukkan ID Pelanggan (sebagai Key): ");
+                            System.out.print("Masukkan ID Pelanggan: ");
                             String id = scanner.nextLine();
-                            System.out.print("Masukkan Nama Pelanggan (sebagai Value): ");
+                            System.out.print("Masukkan Nama Pelanggan: ");
                             String namaMember = scanner.nextLine();
-                            dataPelanggan.put(id, namaMember);
-                            System.out.println(">> Berhasil menambahkan pelanggan langganan!");
+                            percetakan.tambahPelanggan(new Pelanggan(id, namaMember));
                         } else if (menuMember == 2) {
                             System.out.print("Masukkan ID Pelanggan yang dicari: ");
                             String searchId = scanner.nextLine();
-                            if (dataPelanggan.containsKey(searchId)) {
-                                System.out.println("Ditemukan! Nama Pelanggan: " + dataPelanggan.get(searchId));
-                            } else {
-                                System.out.println("Pelanggan dengan ID '" + searchId + "' tidak terdaftar.");
-                            }
+                            percetakan.cariPelanggan(searchId);
                         } else if (menuMember == 3) {
-                            System.out.println("Total Pelanggan Terdaftar: " + dataPelanggan.size());
-                            for (String keyId : dataPelanggan.keySet()) {
-                                System.out.println("- ID: " + keyId + " | Nama: " + dataPelanggan.get(keyId));
-                            }
+                            percetakan.lihatSemuaPelanggan();
                         } else {
                             System.out.println("Pilihan menu member tidak valid.");
                         }
@@ -192,11 +134,40 @@ public class PercetakanBanner {
                     }
 
                     case 5 -> {
+                        System.out.println("\n-- Sistem Transaksi Cetak (Association) --");
+                        System.out.print("Masukkan ID Pelanggan: ");
+                        String inputId = scanner.nextLine();
+
+                        Pelanggan pelanggan = percetakan.getPelanggan(inputId);
+
+                        if (pelanggan == null) {
+                            System.out.println("Gagal: ID Pelanggan belum terdaftar di sistem!");
+                        } else if (percetakan.getJumlahPesanan() == 0) {
+                            System.out.println("Gagal: Belum ada daftar pesanan banner!");
+                        } else {
+                            percetakan.lihatSemuaPesanan();
+                            System.out.print("Pilih Nomor Pesanan Banner yang ingin diproses: ");
+                            int noPesanan = scanner.nextInt() - 1;
+                            scanner.nextLine();
+
+                            if (noPesanan >= 0 && noPesanan < percetakan.getJumlahPesanan()) {
+                                PesananBanner bannerDipilih = percetakan.getPesananIndex(noPesanan);
+                                TransaksiCetak.prosesTransaksi(pelanggan, bannerDipilih);
+                            } else {
+                                System.out.println("Nomor pesanan tidak valid!");
+                            }
+                        }
+
+                        System.out.print("\nTekan Enter untuk melanjutkan...");
+                        scanner.nextLine();
+                    }
+
+                    case 6 -> {
                         System.out.println("\nTerima kasih telah menggunakan Sistem Percetakan Banner!");
                         isRunning = false;
                     }
 
-                    default -> System.out.println("Pilihan tidak valid! Silakan masukkan angka 1-5.");
+                    default -> System.out.println("Pilihan tidak valid! Silakan masukkan angka 1-6.");
                 }
             } catch (InputMismatchException e) {
                 System.out.println("\n[ERROR INPUT] Format input salah! Anda harus memasukkan angka.");
@@ -208,5 +179,3 @@ public class PercetakanBanner {
         scanner.close();
     }
 }
-
-//tes
