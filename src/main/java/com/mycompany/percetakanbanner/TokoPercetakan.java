@@ -148,6 +148,46 @@ public class TokoPercetakan {
         }
     }
 
+    public String getNamaToko() {
+        return this.namaToko;
+    }
+
+    public int getJumlahPelanggan() {
+        return this.dataPelanggan.size();
+    }
+
+    public String getSemuaPesananTeks() {
+        if (this.daftarPesanan.isEmpty()) {
+            return "Belum ada data pesanan banner yang tersimpan.";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < this.daftarPesanan.size(); i++) {
+            sb.append(i + 1).append(". ")
+              .append(this.daftarPesanan.get(i).getInfoTeks())
+              .append("\n");
+        }
+        return sb.toString();
+    }
+
+    public String cariPesananLiveTeks(String kataKunci) {
+        if (kataKunci == null || kataKunci.trim().isEmpty()) {
+            return getSemuaPesananTeks();
+        }
+        StringBuilder sb = new StringBuilder();
+        int nomor = 1;
+        for (PesananBanner p : this.daftarPesanan) {
+            if (p.getNamaPelanggan().toLowerCase().contains(kataKunci.trim().toLowerCase())) {
+                sb.append(nomor++).append(". ")
+                  .append(p.getInfoTeks())
+                  .append("\n");
+            }
+        }
+        if (sb.length() == 0) {
+            return "Tidak ada pesanan atas nama pelanggan: \"" + kataKunci + "\"";
+        }
+        return sb.toString();
+    }
+
     public Pelanggan getPelanggan(String id) {
         return this.dataPelanggan.get(id);
     }

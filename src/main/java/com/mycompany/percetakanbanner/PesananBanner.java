@@ -75,8 +75,13 @@ public abstract class PesananBanner implements Serializable {
     public abstract void hitungDendaKeterlambatan();
 
     public void tampilkanInfo() {
-        System.out.printf("Pelanggan: %-15s | Ukuran: %.1fm x %.1fm | Jml: %d", 
+        System.out.printf("Pelanggan: %-15s | Ukuran: %.1fm x %.1fm | Jml: %d",
                 this.namaPelanggan, this.panjang, this.lebar, this.jumlah);
+    }
+
+    public String getInfoTeks() {
+        return String.format("Pelanggan: %-15s | Ukuran: %.1fm x %.1fm | Jml: %d pcs | Total: Rp%,.0f",
+                this.namaPelanggan, this.panjang, this.lebar, this.jumlah, hitungTotalHarga());
     }
 
     public void prosesCetak() {

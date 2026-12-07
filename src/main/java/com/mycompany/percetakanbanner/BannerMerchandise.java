@@ -1,16 +1,7 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.percetakanbanner;
 
-/**
- *
- * @author acer
- */
-public class BannerMerchandise extends PesananBanner implements DapatDipasang {
+public class BannerMerchandise extends PesananBanner implements DapatDinilai {
     private String jenisKain;
-    private static final double HARGA_PER_METER = 35000;
 
     public BannerMerchandise(String namaPelanggan, double panjang, double lebar, int jumlah, String jenisKain) throws Exception {
         super(namaPelanggan, panjang, lebar, jumlah);
@@ -27,27 +18,34 @@ public class BannerMerchandise extends PesananBanner implements DapatDipasang {
 
     @Override
     public double hitungTotalHarga() {
-        return hitungLuas() * HARGA_PER_METER * getJumlah();
+        double hargaPerMeter = this.jenisKain.toLowerCase().contains("satin") ? 55000 : 40000;
+        return hitungLuas() * hargaPerMeter * getJumlah();
     }
 
     @Override
     public void hitungDendaKeterlambatan() {
-        System.out.println(" -> Aturan Denda Keterlambatan Ambil: Rp5.000 / hari");
+        System.out.println(" -> Info Denda Merchandise: Rp12.000/hari jika melewati batas pengambilan 3 hari.");
     }
 
     @Override
     public void tampilkanInfo() {
-        System.out.printf("[MERCH/KAIN]  Pelanggan: %-12s | Kain: %-16s | Ukuran: %.1fm x %.1fm | Jml: %d | Total: Rp%.0f%n",
-                getNamaPelanggan(), this.jenisKain, getPanjang(), getLebar(), getJumlah(), hitungTotalHarga());
+        super.tampilkanInfo();
+        System.out.printf(" | Tipe: Merchandise (%s) | Total: Rp%,.0f\n", this.jenisKain, hitungTotalHarga());
+    }
+
+    @Override
+    public String getInfoTeks() {
+        return String.format("[Merchandise] %-15s | %.1fm x %.1fm | %d pcs | Kain: %-19s | Total: Rp%,.0f",
+                getNamaPelanggan(), getPanjang(), getLebar(), getJumlah(), this.jenisKain, hitungTotalHarga());
     }
 
     @Override
     public void prosesCetak() {
-        System.out.println(" -> Proses: Dicetak Tekstil Sublimasi & Finishing Jahit Obras Keliling.");
+        System.out.println(" -> Proses Cetak: Menggunakan mesin Sublimasi Heat-Press pada bahan " + this.jenisKain + ".");
     }
 
     @Override
-    public void prosesPemasanganFisik() {
-        System.out.println(" -> Pemasangan: Banner kain dipasangkan tali dan ditalikan pada area acara.");
+    public void beriRating(int bintang) {
+        System.out.println(" -> Rating Kualitas Banner Kain: " + bintang + "/5 bintang.");
     }
 }

@@ -1,16 +1,7 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.percetakanbanner;
 
-/**
- *
- * @author acer
- */
-public class BannerIndoor extends PesananBanner implements DapatDinilai {
+public class BannerIndoor extends PesananBanner implements DapatDipasang, DapatDinilai {
     private String tipeLaminasi;
-    private static final double HARGA_PER_METER = 45000;
 
     public BannerIndoor(String namaPelanggan, double panjang, double lebar, int jumlah, String tipeLaminasi) throws Exception {
         super(namaPelanggan, panjang, lebar, jumlah);
@@ -27,31 +18,42 @@ public class BannerIndoor extends PesananBanner implements DapatDinilai {
 
     @Override
     public double hitungTotalHarga() {
-        double hargaDasar = hitungLuas() * HARGA_PER_METER * getJumlah();
-        if (!tipeLaminasi.equalsIgnoreCase("Tanpa Laminasi")) {
-            hargaDasar += (10000 * hitungLuas() * getJumlah());
+        double hargaPerMeter = 45000;
+        if (!this.tipeLaminasi.equalsIgnoreCase("Tanpa Laminasi")) {
+            hargaPerMeter += 10000;
         }
-        return hargaDasar;
+        return hitungLuas() * hargaPerMeter * getJumlah();
     }
 
     @Override
     public void hitungDendaKeterlambatan() {
-        System.out.println(" -> Aturan Denda Keterlambatan Ambil: Rp15.000 / hari");
+        System.out.println(" -> Info Denda Indoor: Rp10.000/hari jika melewati batas pengambilan 3 hari.");
     }
 
     @Override
     public void tampilkanInfo() {
-        System.out.printf("[INDOOR]      Pelanggan: %-12s | Laminasi: %-12s | Ukuran: %.1fm x %.1fm | Jml: %d | Total: Rp%.0f%n",
-                getNamaPelanggan(), this.tipeLaminasi, getPanjang(), getLebar(), getJumlah(), hitungTotalHarga());
+        super.tampilkanInfo();
+        System.out.printf(" | Tipe: Indoor (%s) | Total: Rp%,.0f\n", this.tipeLaminasi, hitungTotalHarga());
+    }
+
+    @Override
+    public String getInfoTeks() {
+        return String.format("[Indoor]      %-15s | %.1fm x %.1fm | %d pcs | Laminasi: %-15s | Total: Rp%,.0f",
+                getNamaPelanggan(), getPanjang(), getLebar(), getJumlah(), this.tipeLaminasi, hitungTotalHarga());
     }
 
     @Override
     public void prosesCetak() {
-        System.out.println(" -> Proses: Dicetak Mesin Ecosolvent High-Res + Press Finishing Laminasi " + this.tipeLaminasi + ".");
+        System.out.println(" -> Proses Cetak: Menggunakan tinta Ecosolvent High-Resolution + laminasi " + this.tipeLaminasi + ".");
+    }
+
+    @Override
+    public void prosesPemasanganFisik() {
+        System.out.println(" -> Pemasangan: Siap dipasang pada standing X-Banner atau Roll-Up Banner.");
     }
 
     @Override
     public void beriRating(int bintang) {
-        System.out.println(" -> Rating Pelanggan: Ketinggian resolusi indoor diberi rating " + bintang + "/5 bintang!");
+        System.out.println(" -> Rating Kualitas Cetak Indoor: " + bintang + "/5 bintang.");
     }
 }

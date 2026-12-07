@@ -1,16 +1,7 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.percetakanbanner;
 
-/**
- *
- * @author acer
- */
 public class BannerOutdoor extends PesananBanner implements DapatDipasang, DapatDinilai {
     private String jenisBahan;
-    private static final double HARGA_PER_METER = 25000;
 
     public BannerOutdoor(String namaPelanggan, double panjang, double lebar, int jumlah, String jenisBahan) throws Exception {
         super(namaPelanggan, panjang, lebar, jumlah);
@@ -27,32 +18,39 @@ public class BannerOutdoor extends PesananBanner implements DapatDipasang, Dapat
 
     @Override
     public double hitungTotalHarga() {
-        return hitungLuas() * HARGA_PER_METER * getJumlah();
+        double hargaPerMeter = this.jenisBahan.toLowerCase().contains("korchin") ? 35000 : 25000;
+        return hitungLuas() * hargaPerMeter * getJumlah();
     }
 
     @Override
     public void hitungDendaKeterlambatan() {
-        System.out.println(" -> Aturan Denda Keterlambatan Ambil: Rp10.000 / hari");
+        System.out.println(" -> Info Denda Outdoor: Rp15.000/hari jika melewati batas pengambilan 3 hari.");
     }
 
     @Override
     public void tampilkanInfo() {
-        System.out.printf("[OUTDOOR]     Pelanggan: %-12s | Bahan: %-15s | Ukuran: %.1fm x %.1fm | Jml: %d | Total: Rp%.0f%n",
-                getNamaPelanggan(), this.jenisBahan, getPanjang(), getLebar(), getJumlah(), hitungTotalHarga());
+        super.tampilkanInfo();
+        System.out.printf(" | Tipe: Outdoor (%s) | Total: Rp%,.0f\n", this.jenisBahan, hitungTotalHarga());
+    }
+
+    @Override
+    public String getInfoTeks() {
+        return String.format("[Outdoor]     %-15s | %.1fm x %.1fm | %d pcs | Bahan: %-18s | Total: Rp%,.0f",
+                getNamaPelanggan(), getPanjang(), getLebar(), getJumlah(), this.jenisBahan, hitungTotalHarga());
     }
 
     @Override
     public void prosesCetak() {
-        System.out.println(" -> Proses: Dicetak menggunakan Mesin Solvent Outdoor (Tahan Hujan & Panas Terik).");
+        System.out.println(" -> Proses Cetak: Menggunakan tinta Solvent tahan cuaca & sinar UV.");
     }
 
     @Override
     public void prosesPemasanganFisik() {
-        System.out.println(" -> Pemasangan: Tim teknisi memasang banner outdoor di lokasi pelanggan.");
+        System.out.println(" -> Pemasangan: Finishing mata ayam (ring) & siap dipasang pada rangka baliho.");
     }
 
     @Override
     public void beriRating(int bintang) {
-        System.out.println(" -> Rating Pelanggan: Kualitas outdoor diberi rating " + bintang + "/5 bintang!");
+        System.out.println(" -> Rating Kualitas Cetak Outdoor: " + bintang + "/5 bintang.");
     }
 }
