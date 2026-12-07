@@ -1,1 +1,2 @@
 Pelanggan: Kedai Azkia (CUST001) | Pesanan: Kedai Azkia (3,0m x 1,0m, 2 pcs) | Total: Rp150000
+[2026-12-07] Pelanggan: Toko Komputer (CUST002) | Pesanan: Toko Komputer (2,0m x 0,8m, 1 pcs) | Total: Rp88000

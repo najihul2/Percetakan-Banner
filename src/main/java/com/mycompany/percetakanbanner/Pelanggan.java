@@ -6,10 +6,16 @@ public class Pelanggan implements Serializable {
     private static final long serialVersionUID = 1L;
     private String idPelanggan;
     private String nama;
+    private String email;
 
     public Pelanggan(String idPelanggan, String nama) {
+        this(idPelanggan, nama, "-");
+    }
+
+    public Pelanggan(String idPelanggan, String nama, String email) {
         this.idPelanggan = idPelanggan;
         this.nama = nama;
+        this.email = email;
     }
 
     public String getIdPelanggan() {
@@ -18,5 +24,9 @@ public class Pelanggan implements Serializable {
 
     public String getNama() {
         return this.nama;
+    }
+
+    public String getEmail() {
+        return (this.email == null || this.email.isBlank()) ? "-" : this.email;
     }
 }
