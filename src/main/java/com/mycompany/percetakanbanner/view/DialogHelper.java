@@ -1,4 +1,4 @@
-package com.mycompany.percetakanbanner;
+package com.mycompany.percetakanbanner.view;
 
 import java.util.List;
 import java.util.Optional;
@@ -8,6 +8,9 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.TextInputDialog;
 
+/**
+ * Kelas utilitas antarmuka untuk menampilkan berbagai dialog umpan balik JavaFX.
+ */
 public class DialogHelper {
 
     public static void tampilkanAlert(AlertType tipe, String judul, String header, String pesan) {

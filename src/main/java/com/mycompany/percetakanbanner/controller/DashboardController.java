@@ -1,28 +1,33 @@
-package com.mycompany.percetakanbanner;
+package com.mycompany.percetakanbanner.controller;
 
+import com.mycompany.percetakanbanner.model.*;
+import com.mycompany.percetakanbanner.view.DialogHelper;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.*;
 import javafx.scene.control.Alert.AlertType;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.RadioButton;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
-import javafx.scene.control.ToggleGroup;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 
+/**
+ * Controller utama untuk mengatur alur interaksi antarmuka DashboardView.fxml
+ * dengan lapisan Model {@link TokoPercetakan}.
+ *
+ * @author Tim PercetakanBanner
+ * @version 2.0
+ */
 public class DashboardController {
+    private static final String STYLE_ERROR_BORDER = "-fx-border-color: #dc2626;";
+    private static final int PANJANG_MINIMAL_TEKS = 3;
+    private static final List<String> DAFTAR_FINISHING = List.of(
+            "Mata Ayam (Ring)", "Lipat Pinggir", "Selongsong Kayu", "Standing X-Banner", "Tanpa Finishing");
 
     private TokoPercetakan percetakan;
     private Runnable onLogoutCallback;
@@ -76,11 +81,18 @@ public class DashboardController {
 
     @FXML
     public void initialize() {
-        cbFinishing.getItems().addAll("Mata Ayam (Ring)", "Lipat Pinggir", "Selongsong Kayu", "Standing X-Banner", "Tanpa Finishing");
+        cbFinishing.getItems().addAll(DAFTAR_FINISHING);
         dpTanggalOrder.setValue(LocalDate.now());
         dpTanggalCetak.setValue(LocalDate.now());
     }
 
+    /**
+     * Menyuntikkan objek Model {@link TokoPercetakan} dan data sesi operator ke Controller.
+     *
+     * @param toko         objek pengelola data percetakan
+     * @param namaOperator nama operator yang sedang login
+     * @param onLogout     callback untuk kembali ke halaman login
+     */
     public void initData(TokoPercetakan toko, String namaOperator, Runnable onLogout) {
         this.percetakan = toko;
         this.onLogoutCallback = onLogout;
@@ -125,95 +137,20 @@ public class DashboardController {
     }
 
     private void prosesTambahPesanan() {
-        bersihkanErrorPesanan();
-        boolean isValid = true;
-
-        String pelanggan = tfPelanggan.getText().trim();
-        String teksPanjang = tfPanjang.getText().trim();
-        String teksLebar = tfLebar.getText().trim();
-        String teksJumlah = tfJumlah.getText().trim();
-        String finishing = cbFinishing.getValue();
-        LocalDate tanggalOrder = dpTanggalOrder.getValue();
-        String teksKhusus = tfKhusus.getText().trim();
-
-        if (pelanggan.isEmpty()) {
-            setErrorField(tfPelanggan, lblErrorPelanggan, "Nama pelanggan wajib diisi.");
-            isValid = false;
-        } else if (pelanggan.length() < 3) {
-            setErrorField(tfPelanggan, lblErrorPelanggan, "Nama pelanggan minimal 3 karakter.");
-            isValid = false;
-        }
-
-        if (teksPanjang.isEmpty()) {
-            setErrorField(tfPanjang, lblErrorPanjang, "Panjang banner wajib diisi.");
-            isValid = false;
-        }
-
-        if (teksLebar.isEmpty()) {
-            setErrorField(tfLebar, lblErrorLebar, "Lebar banner wajib diisi.");
-            isValid = false;
-        }
-
-        if (teksJumlah.isEmpty()) {
-            setErrorField(tfJumlah, lblErrorJumlah, "Jumlah pesanan wajib diisi.");
-            isValid = false;
-        }
-
-        if (finishing == null) {
-            cbFinishing.setStyle("-fx-border-color: #dc2626;");
-            lblErrorFinishing.setText("Silakan pilih jenis finishing.");
-            isValid = false;
-        }
-
-        if (tanggalOrder == null) {
-            dpTanggalOrder.setStyle("-fx-border-color: #dc2626;");
-            lblErrorTanggal.setText("Tanggal order wajib dipilih.");
-            isValid = false;
-        } else if (tanggalOrder.isAfter(LocalDate.now())) {
-            dpTanggalOrder.setStyle("-fx-border-color: #dc2626;");
-            lblErrorTanggal.setText("Tanggal order tidak boleh melebihi hari ini.");
-            isValid = false;
-        }
-
-        if (teksKhusus.isEmpty()) {
-            setErrorField(tfKhusus, lblErrorKhusus, "Kolom ini wajib diisi.");
-            isValid = false;
-        }
-
-        if (!isValid) {
-            DialogHelper.tampilkanAlert(AlertType.WARNING, "Validasi Gagal",
-                    "Data Pesanan Belum Lengkap",
-                    "Periksa kembali kolom yang ditandai warna merah sebelum menyimpan.");
+        if (!validasiInputPesanan()) {
             return;
         }
-
         try {
-            double panjang = Double.parseDouble(teksPanjang);
-            double lebar = Double.parseDouble(teksLebar);
-            int jumlah = Integer.parseInt(teksJumlah);
-            PesananBanner pesananBaru;
-
-            if (rbOutdoor.isSelected()) {
-                pesananBaru = new BannerOutdoor(pelanggan, panjang, lebar, jumlah, teksKhusus);
-            } else if (rbIndoor.isSelected()) {
-                pesananBaru = new BannerIndoor(pelanggan, panjang, lebar, jumlah, teksKhusus);
-            } else {
-                pesananBaru = new BannerMerchandise(pelanggan, panjang, lebar, jumlah, teksKhusus);
-            }
-
-            pesananBaru.setFinishing(finishing);
-            pesananBaru.setTanggalOrder(tanggalOrder);
-            pesananBaru.setCatatan(taCatatan.getText().trim());
-            pesananBaru.setPrioritas(chkPrioritas.isSelected());
-
+            PesananBanner pesananBaru = buatPesananDariForm();
+            String namaTersimpan = pesananBaru.getNamaPelanggan();
             percetakan.tambahPesanan(pesananBaru);
+
             resetFormPesanan();
             refreshSemuaTampilan();
 
-            lblStatusBar.setText("Pesanan \"" + pelanggan + "\" berhasil ditambahkan.");
+            lblStatusBar.setText("Pesanan \"" + namaTersimpan + "\" berhasil ditambahkan.");
             DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Berhasil",
                     "Pesanan berhasil ditambahkan ke " + percetakan.getNamaToko() + ".");
-
         } catch (NumberFormatException e) {
             setErrorField(tfPanjang, lblErrorPanjang, "Pastikan panjang, lebar, dan jumlah berupa angka.");
             DialogHelper.tampilkanAlert(AlertType.ERROR, "Kesalahan Tipe Data",
@@ -223,10 +160,85 @@ public class DashboardController {
             setErrorField(tfPanjang, lblErrorPanjang, e.getMessage());
             DialogHelper.tampilkanAlert(AlertType.ERROR, "Aturan Bisnis Dilanggar",
                     "Ukuran / Jumlah Tidak Valid", e.getMessage());
-        } catch (Exception e) {
-            DialogHelper.tampilkanAlert(AlertType.ERROR, "Kesalahan Sistem",
-                    "Gagal Menambahkan Pesanan", e.getMessage());
         }
+    }
+
+    private boolean validasiInputPesanan() {
+        bersihkanErrorPesanan();
+        boolean isValid = true;
+
+        String pelanggan = tfPelanggan.getText().trim();
+        if (pelanggan.isEmpty()) {
+            setErrorField(tfPelanggan, lblErrorPelanggan, "Nama pelanggan wajib diisi.");
+            isValid = false;
+        } else if (pelanggan.length() < PANJANG_MINIMAL_TEKS) {
+            setErrorField(tfPelanggan, lblErrorPelanggan, "Nama pelanggan minimal " + PANJANG_MINIMAL_TEKS + " karakter.");
+            isValid = false;
+        }
+
+        if (tfPanjang.getText().trim().isEmpty()) {
+            setErrorField(tfPanjang, lblErrorPanjang, "Panjang banner wajib diisi.");
+            isValid = false;
+        }
+        if (tfLebar.getText().trim().isEmpty()) {
+            setErrorField(tfLebar, lblErrorLebar, "Lebar banner wajib diisi.");
+            isValid = false;
+        }
+        if (tfJumlah.getText().trim().isEmpty()) {
+            setErrorField(tfJumlah, lblErrorJumlah, "Jumlah pesanan wajib diisi.");
+            isValid = false;
+        }
+        if (cbFinishing.getValue() == null) {
+            cbFinishing.setStyle(STYLE_ERROR_BORDER);
+            lblErrorFinishing.setText("Silakan pilih jenis finishing.");
+            isValid = false;
+        }
+
+        LocalDate tanggalOrder = dpTanggalOrder.getValue();
+        if (tanggalOrder == null) {
+            dpTanggalOrder.setStyle(STYLE_ERROR_BORDER);
+            lblErrorTanggal.setText("Tanggal order wajib dipilih.");
+            isValid = false;
+        } else if (tanggalOrder.isAfter(LocalDate.now())) {
+            dpTanggalOrder.setStyle(STYLE_ERROR_BORDER);
+            lblErrorTanggal.setText("Tanggal order tidak boleh melebihi hari ini.");
+            isValid = false;
+        }
+
+        if (tfKhusus.getText().trim().isEmpty()) {
+            setErrorField(tfKhusus, lblErrorKhusus, "Kolom ini wajib diisi.");
+            isValid = false;
+        }
+
+        if (!isValid) {
+            DialogHelper.tampilkanAlert(AlertType.WARNING, "Validasi Gagal",
+                    "Data Pesanan Belum Lengkap",
+                    "Periksa kembali kolom yang ditandai warna merah sebelum menyimpan.");
+        }
+        return isValid;
+    }
+
+    private PesananBanner buatPesananDariForm() {
+        String pelanggan = tfPelanggan.getText().trim();
+        double panjang = Double.parseDouble(tfPanjang.getText().trim());
+        double lebar = Double.parseDouble(tfLebar.getText().trim());
+        int jumlah = Integer.parseInt(tfJumlah.getText().trim());
+        String teksKhusus = tfKhusus.getText().trim();
+
+        PesananBanner pesananBaru;
+        if (rbOutdoor.isSelected()) {
+            pesananBaru = new BannerOutdoor(pelanggan, panjang, lebar, jumlah, teksKhusus);
+        } else if (rbIndoor.isSelected()) {
+            pesananBaru = new BannerIndoor(pelanggan, panjang, lebar, jumlah, teksKhusus);
+        } else {
+            pesananBaru = new BannerMerchandise(pelanggan, panjang, lebar, jumlah, teksKhusus);
+        }
+
+        pesananBaru.setFinishing(cbFinishing.getValue());
+        pesananBaru.setTanggalOrder(dpTanggalOrder.getValue());
+        pesananBaru.setCatatan(taCatatan.getText().trim());
+        pesananBaru.setPrioritas(chkPrioritas.isSelected());
+        return pesananBaru;
     }
 
     @FXML
@@ -276,39 +288,43 @@ public class DashboardController {
 
     @FXML
     private void handleBeriRating(ActionEvent event) {
-        try {
-            int idxList = lvPesanan.getSelectionModel().getSelectedIndex();
-            if (idxList < 0) {
-                throw new NullPointerException("Pilih terlebih dahulu satu pesanan pada daftar sebelum memberi rating.");
-            }
-            PesananBanner terpilih = percetakan.getPesananIndex(indeksTampil.get(idxList));
+        int idxList = lvPesanan.getSelectionModel().getSelectedIndex();
+        if (idxList < 0 || idxList >= indeksTampil.size()) {
+            DialogHelper.tampilkanAlert(AlertType.WARNING, "Belum Ada Pilihan",
+                    "Pilih terlebih dahulu satu pesanan pada daftar sebelum memberi rating.");
+            return;
+        }
 
-            if (!(terpilih instanceof DapatDinilai itemNilai)) {
-                DialogHelper.tampilkanAlert(AlertType.WARNING, "Tidak Didukung",
-                        "Pesanan \"" + terpilih.getNamaPelanggan() + "\" tidak mendukung fitur rating.");
-                return;
-            }
+        int idxAsli = indeksTampil.get(idxList);
+        PesananBanner terpilih = percetakan.getPesananIndex(idxAsli);
 
-            List<Integer> pilihanBintang = List.of(1, 2, 3, 4, 5);
-            Optional<Integer> hasilRating = DialogHelper.tampilkanPilihan(
-                    "Beri Rating Kualitas Cetak", "Ulasan untuk: " + terpilih.getNamaPelanggan(),
-                    "Pilih jumlah bintang (1 - 5):", 5, pilihanBintang);
+        if (!percetakan.apakahDapatDinilai(idxAsli)) {
+            DialogHelper.tampilkanAlert(AlertType.WARNING, "Tidak Didukung",
+                    "Pesanan \"" + terpilih.getNamaPelanggan() + "\" tidak mendukung fitur rating.");
+            return;
+        }
 
-            hasilRating.ifPresent(bintang -> {
-                itemNilai.beriRating(bintang);
+        List<Integer> pilihanBintang = List.of(1, 2, 3, 4, 5);
+        Optional<Integer> hasilRating = DialogHelper.tampilkanPilihan(
+                "Beri Rating Kualitas Cetak", "Ulasan untuk: " + terpilih.getNamaPelanggan(),
+                "Pilih jumlah bintang (1 - 5):", 5, pilihanBintang);
+
+        hasilRating.ifPresent(bintang -> {
+            try {
+                percetakan.beriRatingPesanan(idxAsli, bintang);
                 lblStatusBar.setText("Rating " + bintang + "/5 diberikan untuk \"" + terpilih.getNamaPelanggan() + "\".");
                 DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Rating Tersimpan",
                         "Terima kasih! Anda memberi " + bintang + "/5 bintang untuk \"" + terpilih.getNamaPelanggan() + "\".");
-            });
-        } catch (NullPointerException e) {
-            DialogHelper.tampilkanAlert(AlertType.WARNING, "Belum Ada Pilihan", e.getMessage());
-        }
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                DialogHelper.tampilkanAlert(AlertType.ERROR, "Gagal Memberi Rating", e.getMessage());
+            }
+        });
     }
 
     @FXML
     private void handleHapusPesanan(ActionEvent event) {
         int idxList = lvPesanan.getSelectionModel().getSelectedIndex();
-        if (idxList < 0) {
+        if (idxList < 0 || idxList >= indeksTampil.size()) {
             DialogHelper.tampilkanAlert(AlertType.WARNING, "Belum Dipilih",
                     "Pilih pesanan yang ingin dihapus dari daftar terlebih dahulu.");
             return;
@@ -337,7 +353,31 @@ public class DashboardController {
             resetFormMember();
             return;
         }
+        prosesDaftarMember();
+    }
 
+    private void prosesDaftarMember() {
+        if (!validasiFormMember()) {
+            return;
+        }
+        String id = tfIdPelanggan.getText().trim().toUpperCase();
+        String nama = tfNamaMember.getText().trim();
+        String email = tfEmailMember.getText().trim();
+
+        try {
+            percetakan.tambahPelanggan(new Pelanggan(id, nama, email));
+            resetFormMember();
+            refreshSemuaTampilan();
+            lblStatusBar.setText("Pelanggan baru terdaftar: " + nama + " (" + id + ")");
+            DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Pendaftaran Sukses",
+                    "Pelanggan " + nama + " berhasil didaftarkan ke HashMap toko.");
+        } catch (IllegalArgumentException e) {
+            setErrorField(tfIdPelanggan, lblErrorId, e.getMessage());
+            DialogHelper.tampilkanAlert(AlertType.WARNING, "Pendaftaran Ditolak", e.getMessage());
+        }
+    }
+
+    private boolean validasiFormMember() {
         bersihkanErrorMember();
         boolean isValid = true;
 
@@ -348,23 +388,20 @@ public class DashboardController {
         if (id.isEmpty()) {
             setErrorField(tfIdPelanggan, lblErrorId, "ID Pelanggan wajib diisi.");
             isValid = false;
-        } else if (!id.matches("^CUST\\d{3}$")) {
+        } else if (!id.matches(Pelanggan.POLA_ID_PELANGGAN)) {
             setErrorField(tfIdPelanggan, lblErrorId, "Format ID harus CUST diikuti 3 digit angka (cth: CUST004).");
-            isValid = false;
-        } else if (percetakan.isIdPelangganTerdaftar(id)) {
-            setErrorField(tfIdPelanggan, lblErrorId, "ID " + id + " sudah terdaftar (duplikasi ditolak).");
             isValid = false;
         }
 
         if (nama.isEmpty()) {
             setErrorField(tfNamaMember, lblErrorNamaMember, "Nama pelanggan wajib diisi.");
             isValid = false;
-        } else if (nama.length() < 3) {
-            setErrorField(tfNamaMember, lblErrorNamaMember, "Nama minimal 3 karakter.");
+        } else if (nama.length() < PANJANG_MINIMAL_TEKS) {
+            setErrorField(tfNamaMember, lblErrorNamaMember, "Nama minimal " + PANJANG_MINIMAL_TEKS + " karakter.");
             isValid = false;
         }
 
-        if (!email.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
+        if (!email.matches(Pelanggan.POLA_EMAIL)) {
             setErrorField(tfEmailMember, lblErrorEmail, "Format email tidak valid (cth: pelanggan@gmail.com).");
             isValid = false;
         }
@@ -377,15 +414,8 @@ public class DashboardController {
         if (!isValid) {
             DialogHelper.tampilkanAlert(AlertType.WARNING, "Validasi Pelanggan Gagal",
                     "Periksa kembali kolom ID, Nama, Email, dan persetujuan ketentuan.");
-            return;
         }
-
-        percetakan.tambahPelanggan(new Pelanggan(id, nama, email));
-        resetFormMember();
-        refreshSemuaTampilan();
-        lblStatusBar.setText("Pelanggan baru terdaftar: " + nama + " (" + id + ")");
-        DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Pendaftaran Sukses",
-                "Pelanggan " + nama + " berhasil didaftarkan ke HashMap toko.");
+        return isValid;
     }
 
     @FXML
@@ -400,19 +430,18 @@ public class DashboardController {
             return;
         }
 
-        Pelanggan pelanggan = percetakan.getPelanggan(id);
-        if (pelanggan == null) {
-            DialogHelper.tampilkanAlert(AlertType.ERROR, "Pelanggan Tidak Ditemukan",
-                    "ID \"" + id + "\" belum terdaftar. Daftarkan di tab Pelanggan Langganan terlebih dahulu.");
-            return;
+        try {
+            String struk = percetakan.prosesTransaksi(id, idxPesanan, tglCetak);
+            taLogTransaksi.setText(percetakan.bacaLogTransaksiTeks());
+            lblStatusBar.setText("Transaksi cetak dicatat untuk ID " + id + ".");
+            DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Struk Transaksi Cetak",
+                    "Transaksi Berhasil", struk);
+        } catch (IllegalArgumentException e) {
+            DialogHelper.tampilkanAlert(AlertType.WARNING, "Transaksi Ditolak", e.getMessage());
+        } catch (IOException e) {
+            DialogHelper.tampilkanAlert(AlertType.ERROR, "Gagal Mencatat Log",
+                    "Gagal menulis log_percetakan.txt: " + e.getMessage());
         }
-
-        PesananBanner item = percetakan.getPesananIndex(idxPesanan);
-        String struk = TransaksiCetak.prosesTransaksiGUI(pelanggan, item, tglCetak);
-        taLogTransaksi.setText(percetakan.bacaLogTransaksiTeks());
-        lblStatusBar.setText("Transaksi cetak dicatat untuk " + pelanggan.getNama() + ".");
-        DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Struk Transaksi Cetak",
-                "Transaksi Berhasil", struk);
     }
 
     @FXML
@@ -428,23 +457,27 @@ public class DashboardController {
                 "Masukkan nama percetakan baru:", percetakan.getNamaToko());
 
         hasil.ifPresent(namaBaru -> {
-            if (namaBaru.trim().length() < 3) {
-                DialogHelper.tampilkanAlert(AlertType.WARNING, "Nama Terlalu Pendek",
-                        "Nama percetakan minimal 3 karakter.");
-            } else {
-                percetakan.setNamaToko(namaBaru.trim());
+            try {
+                percetakan.setNamaToko(namaBaru);
                 lblJudulToko.setText(percetakan.getNamaToko().toUpperCase());
-                lblStatusBar.setText("Nama percetakan diubah menjadi: " + namaBaru.trim());
+                lblStatusBar.setText("Nama percetakan diubah menjadi: " + percetakan.getNamaToko());
+            } catch (IllegalArgumentException e) {
+                DialogHelper.tampilkanAlert(AlertType.WARNING, "Nama Tidak Valid", e.getMessage());
             }
         });
     }
 
     @FXML
     public void handleSimpanData() {
-        percetakan.simpanDataKeFile();
-        lblStatusBar.setText("Data percetakan berhasil disimpan ke data_percetakan.dat.");
-        DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Penyimpanan Berhasil",
-                "Seluruh data pesanan dan pelanggan telah diserialisasi ke data_percetakan.dat.");
+        try {
+            percetakan.simpanDataKeFile();
+            lblStatusBar.setText("Data percetakan berhasil disimpan ke data_percetakan.dat.");
+            DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Penyimpanan Berhasil",
+                    "Seluruh data pesanan dan pelanggan telah diserialisasi ke data_percetakan.dat.");
+        } catch (IOException e) {
+            DialogHelper.tampilkanAlert(AlertType.ERROR, "Gagal Menyimpan",
+                    "Terjadi kesalahan saat menulis data_percetakan.dat: " + e.getMessage());
+        }
     }
 
     @FXML
@@ -453,7 +486,12 @@ public class DashboardController {
                 "Konfirmasi Logout", "Keluar dari Dashboard",
                 "Data akan disimpan otomatis sebelum kembali ke halaman Login. Lanjutkan?");
         if (setuju && onLogoutCallback != null) {
-            percetakan.simpanDataKeFile();
+            try {
+                percetakan.simpanDataKeFile();
+            } catch (IOException e) {
+                DialogHelper.tampilkanAlert(AlertType.ERROR, "Peringatan Simpan Data",
+                        "Gagal menyimpan otomatis saat logout: " + e.getMessage());
+            }
             onLogoutCallback.run();
         }
     }
@@ -481,7 +519,7 @@ public class DashboardController {
         indeksTampil.clear();
 
         String kunci = (filter == null) ? "" : filter.trim().toLowerCase();
-        ArrayList<PesananBanner> semua = percetakan.getDaftarPesanan();
+        List<PesananBanner> semua = percetakan.getDaftarPesanan();
 
         for (int i = 0; i < semua.size(); i++) {
             PesananBanner b = semua.get(i);
@@ -494,7 +532,7 @@ public class DashboardController {
     }
 
     private void setErrorField(TextField field, Label labelError, String pesan) {
-        field.setStyle("-fx-border-color: #dc2626;");
+        field.setStyle(STYLE_ERROR_BORDER);
         labelError.setText(pesan);
     }
 

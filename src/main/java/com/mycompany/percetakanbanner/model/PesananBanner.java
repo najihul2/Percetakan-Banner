@@ -1,15 +1,24 @@
-package com.mycompany.percetakanbanner;
+package com.mycompany.percetakanbanner.model;
 
 import java.io.Serializable;
 import java.time.LocalDate;
 
+/**
+ * Kelas abstrak induk untuk seluruh jenis pesanan percetakan banner.
+ * Menegakkan validasi ukuran dan jumlah pesanan pada lapisan Model.
+ *
+ * @author Tim PercetakanBanner
+ * @version 2.0
+ */
 public abstract class PesananBanner implements Serializable {
     private static final long serialVersionUID = 1L;
+    public static final double UKURAN_MINIMAL = 0.1;
+    public static final int JUMLAH_MINIMAL = 1;
+
     private String namaPelanggan;
     private double panjang;
     private double lebar;
     private int jumlah;
-
     private String finishing = "Lipat Pinggir";
     private LocalDate tanggalOrder;
     private String catatan = "-";
@@ -17,14 +26,17 @@ public abstract class PesananBanner implements Serializable {
 
     public static int totalPesanan = 0;
 
-    public PesananBanner(String namaPelanggan, double panjang, double lebar, int jumlah) throws Exception {
-        if (panjang <= 0 || lebar <= 0) {
-            throw new IllegalArgumentException("Ukuran panjang dan lebar banner harus lebih dari 0 meter!");
+    public PesananBanner(String namaPelanggan, double panjang, double lebar, int jumlah) {
+        if (namaPelanggan == null || namaPelanggan.isBlank()) {
+            throw new IllegalArgumentException("Nama pelanggan wajib diisi.");
         }
-        if (jumlah <= 0) {
-            throw new IllegalArgumentException("Jumlah pemesanan banner minimal 1 pcs!");
+        if (panjang < UKURAN_MINIMAL || lebar < UKURAN_MINIMAL) {
+            throw new IllegalArgumentException("Panjang dan lebar banner minimal " + UKURAN_MINIMAL + " meter!");
         }
-        this.namaPelanggan = namaPelanggan;
+        if (jumlah < JUMLAH_MINIMAL) {
+            throw new IllegalArgumentException("Jumlah pemesanan minimal " + JUMLAH_MINIMAL + " pcs!");
+        }
+        this.namaPelanggan = namaPelanggan.trim();
         this.panjang = panjang;
         this.lebar = lebar;
         this.jumlah = jumlah;
@@ -32,22 +44,9 @@ public abstract class PesananBanner implements Serializable {
     }
 
     public String getNamaPelanggan() { return this.namaPelanggan; }
-    public void setNamaPelanggan(String namaPelanggan) { this.namaPelanggan = namaPelanggan; }
     public double getPanjang() { return this.panjang; }
-    public void setPanjang(double panjang) throws Exception {
-        if (panjang <= 0) throw new IllegalArgumentException("Panjang harus lebih dari 0!");
-        this.panjang = panjang;
-    }
     public double getLebar() { return this.lebar; }
-    public void setLebar(double lebar) throws Exception {
-        if (lebar <= 0) throw new IllegalArgumentException("Lebar harus lebih dari 0!");
-        this.lebar = lebar;
-    }
     public int getJumlah() { return this.jumlah; }
-    public void setJumlah(int jumlah) throws Exception {
-        if (jumlah <= 0) throw new IllegalArgumentException("Jumlah minimal 1!");
-        this.jumlah = jumlah;
-    }
 
     public String getFinishing() { return (finishing == null) ? "Lipat Pinggir" : finishing; }
     public void setFinishing(String finishing) { this.finishing = finishing; }
@@ -65,11 +64,6 @@ public abstract class PesananBanner implements Serializable {
     public abstract double hitungTotalHarga();
     public abstract void hitungDendaKeterlambatan();
 
-    public void tampilkanInfo() {
-        System.out.printf("Pelanggan: %-15s | Ukuran: %.1fm x %.1fm | Jml: %d",
-                this.namaPelanggan, this.panjang, this.lebar, this.jumlah);
-    }
-
     public String getInfoTeks() {
         return String.format("Pelanggan: %-15s | Ukuran: %.1fm x %.1fm | Jml: %d pcs | Total: Rp%,.0f",
                 this.namaPelanggan, this.panjang, this.lebar, this.jumlah, hitungTotalHarga());
@@ -83,9 +77,5 @@ public abstract class PesananBanner implements Serializable {
                 + "\nTanggal Order  : " + tgl
                 + "\nLayanan        : " + statusPrioritas
                 + "\nCatatan Desain : " + getCatatan();
-    }
-
-    public void prosesCetak() {
-        System.out.println(" -> Proses: Pesanan sedang dicetak pada mesin standar.");
     }
 }
